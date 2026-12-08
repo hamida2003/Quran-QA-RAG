@@ -1,0 +1,15 @@
+# Quran-QA-RAG — Python dependencies (tested environment recorded in notebook 05: Colab, Python 3.13, T4 GPU)
+# Google Colab already provides torch, numpy, pandas, requests and matplotlib.
+numpy>=2.0
+pandas>=2.2
+torch>=2.4
+sentence-transformers>=5.0     # BAAI/bge-m3 embeddings (Phase 2)
+transformers>=4.45
+chromadb>=1.5,<2               # persistent vector database (Phase 2)
+requests>=2.31                 # Ollama REST API client (Phase 3)
+matplotlib>=3.8                # calibration plot (Phase 3)
+
+# Not installed with pip:
+#   Ollama server + Llama 3 model (Phase 3) — installed by notebook 06:
+#     apt-get install -y zstd && curl -fsSL https://ollama.com/install.sh | sh
+#     ollama pull llama3.1:8b
