@@ -8,15 +8,17 @@ Design notes
   * Colours come from CSS variables, with a dark variant for Gradio's dark mode.
   * All text from the model, the user or the dataset is HTML-escaped.
 """
+import base64
 import html
 import re
+from pathlib import Path
 
 from .quran_safeguards import detect_language
 
 FONT_IMPORT = ("@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700"
                "&family=Hanken+Grotesk:wght@400;500;600&display=swap');")
 
-STYLE = "<style>" + FONT_IMPORT + """
+_BASE_STYLE = "<style>" + FONT_IMPORT + """
 .qa-root{--ink:#1b2a41;--muted:#5a6678;--line:#d8dfe9;--card:#ffffff;--soft:#f3f6fa;
  --accent:#2a5d9f;--accent-soft:#e8f0fa;--ok:#1f7a4d;--warn:#855a10;--warn-soft:#fbf3e1;
  --err:#b42318;--err-soft:#fdecea;
@@ -80,7 +82,65 @@ STYLE = "<style>" + FONT_IMPORT + """
 .qa-chip:hover{border-color:#2a5d9f !important}
 #qa-ask{min-height:3rem;font-size:1.05rem;font-weight:600}
 @media (max-width:600px){.qa-hero-ar{font-size:2rem}.qa-verse .ayah{font-size:1.6rem}}
+
+.qa-about{margin-top:2.4rem;padding:1.4rem 1.5rem;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.qa-about h2{font-size:1.25rem;font-weight:600;margin:0 0 .5rem}
+.qa-about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.9rem;margin-top:1rem}
+.qa-about-grid div{background:var(--soft);border-radius:10px;padding:.8rem 1rem;font-size:.93rem}
+.qa-about-grid b{display:block;margin-bottom:.2rem}
+.qa-about-ar{margin-top:1rem;font-size:1.15rem;line-height:1.9;color:var(--muted)}
 </style>"""
+
+
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "app" / "assets"
+
+
+def _data_uri(filename):
+    """Embed a picture from app/assets as a data URI; '' if the file is missing (the page still works)."""
+    path = ASSETS_DIR / filename
+    if not path.is_file():
+        return ""
+    kind = "png" if path.suffix.lower() == ".png" else "jpeg"
+    return f"data:image/{kind};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def _picture_css():
+    """Page background (background.jpg) and the picture behind the title (hero.jpg). Each is embedded once."""
+    hero, page = _data_uri("hero.jpg"), _data_uri("background.jpg")
+    css = """
+.gradio-container{max-width:920px !important;margin-inline:auto !important}
+gradio-app,.gradio-container{background:transparent !important}
+.qa-chip{background:rgba(255,255,255,.78) !important;color:#1b2a41 !important}
+.dark .qa-chip{background:rgba(24,33,47,.85) !important;color:#e7ecf3 !important}
+"""
+    if page:
+        css += f''':root{{--qa-page-img:url("{page}")}}
+body{{background-color:#d5cdc5 !important;background-repeat:no-repeat !important;background-position:right top !important;
+ background-size:auto 100vh !important;background-attachment:fixed !important;
+ background-image:linear-gradient(rgba(240,234,224,.4),rgba(240,234,224,.4)),var(--qa-page-img) !important}}
+body.dark{{background-color:#111721 !important;
+ background-image:linear-gradient(rgba(17,23,33,.9),rgba(17,23,33,.9)),var(--qa-page-img) !important}}
+@media (max-width:700px){{body{{background-size:cover !important}}}}
+'''
+    if hero:
+        css += f''':root{{--qa-hero-img:url("{hero}")}}
+.qa-hero{{background-color:#eeebe6 !important;text-align:left !important;min-height:330px;padding:2.2rem 1.8rem !important;
+ color:#1b2a41 !important;border:1px solid rgba(27,42,65,.14);
+ background-image:linear-gradient(90deg,rgba(245,243,239,.97) 0%,rgba(245,243,239,.9) 46%,rgba(245,243,239,0) 80%),var(--qa-hero-img) !important;
+ background-size:cover !important;background-position:right 78% !important}}
+.qa-hero-text{{max-width:56%}}
+.qa-hero-ar{{color:#16365f !important;text-align:left !important}}
+.qa-hero h1{{color:#1b2a41 !important;opacity:1 !important}}
+.qa-hero-lead{{color:#37425a !important;margin-left:0 !important;margin-right:0 !important}}
+.qa-pills{{justify-content:flex-start !important}}
+.qa-pills li{{color:#1b2a41 !important;border-color:rgba(27,42,65,.32) !important;background:rgba(255,255,255,.6)}}
+@media (max-width:600px){{.qa-hero-text{{max-width:100%}}
+ .qa-hero{{background-image:linear-gradient(rgba(245,243,239,.92),rgba(245,243,239,.84)),var(--qa-hero-img) !important}}}}
+'''
+    return css
+
+
+STYLE = _BASE_STYLE.replace("</style>", _picture_css() + "</style>")
 
 ERROR_TITLES = {
     "llm_timeout": "The answer took too long",
@@ -142,6 +202,29 @@ def render_header():
         "Quran, and each verse is shown in full with its exact reference.</p>"
         '<ul class="qa-pills"><li>Verses quoted from the dataset</li><li>Citations checked by code</li>'
         "<li>Refuses what the Quran does not say</li></ul></div></div>"
+    )
+
+
+def render_about():
+    """Small 'About this site' section shown at the end of the page."""
+    return wrap(
+        '<section class="qa-about" aria-labelledby="qa-about-title">'
+        '<h2 id="qa-about-title">About this site</h2>'
+        "<p>Quran QA is a university project on Retrieval-Augmented Generation. You ask a question, the system "
+        "searches all 6,236 verses of the Quran for the closest ones, and a language model writes a short summary "
+        "from those verses only. Code then checks every citation before anything is shown.</p>"
+        '<div class="qa-about-grid">'
+        "<div><b>Where the text comes from</b>Arabic text and the Saheeh International English translation from the "
+        "Tanzil project. Verses shown on this page are copied from that dataset, never written by the model.</div>"
+        "<div><b>What it will not do</b>It does not quote Hadith, give religious rulings (fatwas) or add commentary. "
+        "When the verses do not answer a question, it says so instead of guessing.</div>"
+        "<div><b>How far to trust it</b>The summary is written by an AI model and can be imperfect. Read the verses "
+        "themselves, and ask a qualified scholar for religious guidance.</div>"
+        "<div><b>Your questions</b>When the site runs on your own computer, questions stay on that computer. "
+        "They are saved only in a local log file used to evaluate the project.</div>"
+        "</div>"
+        '<p class="qa-about-ar qa-ar" dir="rtl" lang="ar">هذا الموقع لا يُصدر فتاوى، وإنما يعرض الآيات المتعلقة بسؤالك.</p>'
+        "</section>"
     )
 
 

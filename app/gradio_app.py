@@ -84,6 +84,7 @@ def build_interface():
         with gr.Row(elem_classes="qa-chips"):
             chips = [gr.Button(text, size="sm", elem_classes="qa-chip") for text in EXAMPLES]
         answer = gr.HTML(ui_render.render_empty_state())
+        gr.HTML(ui_render.render_about())
 
         gr.on(triggers=[ask_button.click, question.submit], fn=ask, inputs=question, outputs=answer,
               show_progress="full")
