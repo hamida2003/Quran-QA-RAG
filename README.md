@@ -47,6 +47,13 @@ cited verses in Arabic and English, each with its exact reference. Open **How th
 which checks the answer passed and which verses were searched. If something is not set up, the
 page tells you exactly what to fix, with no stack traces.
 
+## Changing the pictures
+
+The page uses two pictures from `app/assets/`: `hero.jpg` (behind the title) and `background.jpg`
+(the page background, shown at the right edge). To change them, replace those files with your own
+JPEGs of the same name (keep each under 500 KB) and restart the app. Use light pictures for
+`hero.jpg`: the title text on it is dark.
+
 ## Speed: read this
 
 Answers are written by Llama 3.1 8B. In the Phase 3 live runs, a GPU (Colab T4) answered in about 5

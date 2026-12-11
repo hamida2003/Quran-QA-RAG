@@ -53,6 +53,25 @@ def test_status_ready_and_not_ready():
     assert "1 thing needs fixing" in page and "<code>ollama pull llama3.1:8b</code>" in page
 
 
+def test_pictures_are_embedded_once_and_text_colours_are_fixed():
+    assert ui.STYLE.count("data:image/jpeg;base64,") == 2, "hero.jpg and background.jpg, each embedded once"
+    assert "var(--qa-hero-img)" in ui.STYLE and "var(--qa-page-img)" in ui.STYLE
+    assert "color:#1b2a41 !important" in ui.STYLE, "hero text must stay dark on the light picture, also in dark mode"
+    assert ui.STYLE.count("<style>") == 1 and ui.STYLE.count("</style>") == 1
+
+
+def test_page_still_works_if_a_picture_is_missing():
+    from unittest import mock
+    with mock.patch.object(ui, "ASSETS_DIR", ui.ASSETS_DIR / "does-not-exist"):
+        css = ui._picture_css()
+    assert "data:image" not in css and ".gradio-container" in css
+
+
+def test_about_section():
+    page = ui.render_about()
+    assert "About this site" in page and "6,236 verses" in page and 'dir="rtl"' in page and "<script" not in page
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

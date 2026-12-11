@@ -1,0 +1,21 @@
+{
+  "questions": 30,
+  "answerable": 20,
+  "unanswerable": 10,
+  "system_errors": 0,
+  "verse_accuracy_answerable": 0.2,
+  "answer_rate_answerable": 0.4,
+  "precision_when_answered": 0.5,
+  "false_refusal_rate_answerable": 0.6,
+  "correct_refusal_rate_unanswerable": 1.0,
+  "false_answer_rate_unanswerable": 0.0,
+  "overall_refusal_rate": 0.733,
+  "overall_correct_behaviour": 0.467,
+  "retrieval_hit_rate_answerable": 0.4,
+  "mean_seconds_per_question": 69.3,
+  "by_language_accuracy": {
+    "ar": 0.0,
+    "en": 0.235
+  },
+  "model": "llama3.2:latest"
+}
