@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local runtime files (created by the interface)
+chroma_db/
+logs/
