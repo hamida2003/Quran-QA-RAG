@@ -1,0 +1,34 @@
+{
+  "source_file": "verses_english_preprocessed.csv",
+  "index_structure": "term -> {verse_id: term_frequency}",
+  "preprocessing": "inherited from notebook 04: lowercase, punctuation removed, whitespace tokenization; no stopword removal, no stemming",
+  "statistics": {
+    "num_documents": 6236,
+    "num_unique_terms": 5264,
+    "total_postings": 127842,
+    "total_token_occurrences": 157935,
+    "average_document_frequency": 24.2861,
+    "median_document_frequency": 2.0,
+    "max_document_frequency": 4511,
+    "terms_with_df_equal_1": 1897,
+    "percent_terms_with_df_equal_1": 36.04,
+    "average_tokens_per_verse": 25.33,
+    "average_unique_terms_per_verse": 20.5
+  },
+  "validation": {
+    "1. Every indexed verse exists in the dataset": "PASS",
+    "2. Every dataset verse appears in the index": "PASS",
+    "3. No duplicate verse IDs in posting lists; Quranic order": "PASS",
+    "4. DF equals posting-list length for every term": "PASS",
+    "5. DF equals an independent recount from the dataset": "PASS",
+    "6. TF values positive; per-verse TF sum equals token count": "PASS",
+    "7. Total postings equals distinct (verse, term) pairs": "PASS",
+    "8. Indexed terms equal the dataset vocabulary and are well-formed": "PASS",
+    "9. Verse IDs and their order are preserved": "PASS",
+    "10. Single-term search equals brute-force scan": "PASS",
+    "11. AND / OR / NOT / AND-NOT equal brute-force results": "PASS",
+    "12. Query normalisation and unknown-term behaviour": "PASS",
+    "13. Hand-verified TF example (verse 1:1)": "PASS",
+    "14. Dataset statistics equal the notebook 04 reference values": "PASS"
+  }
+}
